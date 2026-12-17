@@ -131,6 +131,19 @@ const duvidas = [
           <img class="l27-qr" alt="QR code do Pix" />
           <div class="l27-copia"><input readonly aria-label="Código Pix copia e cola" /><button type="button" class="btn btn-gold">Copiar</button></div>
           <p class="l27-aguardando"><span class="l27-ponto"></span> Esperando o pagamento. Esta tela atualiza sozinha.</p>
+          <button type="button" class="l27-voltar" data-pagar="cartao">Prefiro pagar com cartão</button>
+        </div>
+
+        <!-- retomar: cartão recusado, Pix vencido, saiu no meio do pagamento -->
+        <div class="l27-etapa l27-retomar" data-etapa="retomar" hidden>
+          <p class="l27-retomar-msg"></p>
+          <p class="l27-escolhido"></p>
+          <div class="l27-retomar-botoes">
+            <button type="button" class="btn btn-gold" data-pagar="pix">Pagar com Pix</button>
+            <button type="button" class="btn l27-btn-linha" data-pagar="cartao">Pagar com cartão</button>
+          </div>
+          <p class="l27-erro" hidden></p>
+          <button type="button" class="l27-voltar" data-outro-horario>Escolher outro horário</button>
         </div>
 
         <!-- passo 4: confirmado -->
@@ -338,6 +351,11 @@ const duvidas = [
   .l27-ponto { width: .7rem; height: .7rem; border-radius: 50%; background: #a2cd5a; animation: l27-pulsa 1.2s ease-in-out infinite; }
   @keyframes l27-pulsa { 50% { opacity: .25; transform: scale(.7); } }
   .l27-ok { text-align: center; }
+  .l27-retomar { text-align: center; }
+  .l27-retomar-msg { font-size: 1.05rem; }
+  .l27-retomar-botoes { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; margin: 1.2rem 0 .8rem; }
+  .l27-btn-linha { background: #fff; color: #8b1a1a; border: 1px solid #8b1a1a; }
+  .l27-btn-linha:hover { background: #fff6ea; color: #8b1a1a; }
   .l27-ok-ico { font-size: 2.4rem; color: #a0522d; }
 
   @media (max-width: 860px) {
@@ -428,13 +446,9 @@ const duvidas = [
         erro.hidden = false;
         return;
       }
-      localStorage.setItem('l27-pedido', JSON.stringify({ id: d.id, inicio: escolhido }));
+      localStorage.setItem('l27-pedido', JSON.stringify({ id: d.id, inicio: escolhido, nome: corpo.nome, email: corpo.email, criado: Date.now() }));
       if (d.metodo === 'cartao') { location.href = d.link; return; }
-      ($('.l27-qr') as HTMLImageElement).src = `data:image/png;base64,${d.pix.qr}`;
-      ($('.l27-copia input') as HTMLInputElement).value = d.pix.copia;
-      mostrar('pix');
-      contagem(d.vence_min * 60);
-      acompanhar(d.id, escolhido);
+      mostrarPix(d, escolhido);
     } catch {
       erro.textContent = 'A conexão falhou. Tente de novo.'; erro.hidden = false;
     } finally {
@@ -448,21 +462,80 @@ const duvidas = [
     $('.l27-copia button').textContent = 'Copiado';
   };
 
+  // ---------- pagamento: mostrar Pix, retomar e tentar de novo ----------
+  const SEGURA_MS = 40 * 60000; // igual ao Apps Script: quanto tempo a reserva segura o horário
+  const pedidoSalvo = () => { try { return JSON.parse(localStorage.getItem('l27-pedido') || '{}'); } catch { return {}; } };
+  let timerContagem: number | undefined;
+
+  function mostrarPix(d: any, inicio: string) {
+    ($('.l27-qr') as HTMLImageElement).src = `data:image/png;base64,${d.pix.qr}`;
+    ($('.l27-copia input') as HTMLInputElement).value = d.pix.copia;
+    $('.l27-copia button').textContent = 'Copiar';
+    escreverEscolhido(inicio);
+    mostrar('pix');
+    contagem(d.vence_min * 60);
+    acompanhar(d.id, inicio);
+  }
+
+  function retomar(msg: string) {
+    const salvo = pedidoSalvo();
+    $('.l27-retomar-msg').innerHTML = msg;
+    if (salvo.inicio) escreverEscolhido(salvo.inicio);
+    ($('[data-etapa="retomar"] .l27-erro') as HTMLElement).hidden = true;
+    mostrar('retomar');
+  }
+
+  function voltarParaHorarios(msg?: string) {
+    localStorage.removeItem('l27-pedido');
+    clearInterval(timerStatus); clearInterval(timerContagem);
+    mostrar('horario');
+    carregar();
+    if (msg) {
+      const p = document.createElement('p');
+      p.className = 'l27-erro';
+      p.textContent = msg;
+      $('[data-etapa="horario"]').prepend(p);
+      setTimeout(() => p.remove(), 15000);
+    }
+  }
+
+  async function pagarDeNovo(metodo: 'pix' | 'cartao', botao?: HTMLButtonElement) {
+    const salvo = pedidoSalvo();
+    if (!salvo.id) return voltarParaHorarios();
+    const erro = $('[data-etapa="retomar"] .l27-erro') as HTMLElement;
+    const texto = botao?.textContent;
+    if (botao) { botao.disabled = true; botao.textContent = 'Preparando…'; }
+    try {
+      const r = await fetch(`${API}/api/pagar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: salvo.id, metodo, nome: salvo.nome, email: salvo.email }) });
+      const d = await r.json();
+      if (d.status === 'confirmado') { localStorage.removeItem('l27-pedido'); escreverEscolhido(salvo.inicio); mostrar('ok'); return; }
+      if (d.erro === 'vencido') return voltarParaHorarios('O tempo da sua reserva acabou e o horário foi liberado. Escolha de novo, por favor: se ele ainda estiver livre, é só pegar.');
+      if (!d.ok) throw new Error();
+      if (d.metodo === 'cartao') { location.href = d.link; return; }
+      mostrarPix(d, salvo.inicio);
+    } catch {
+      if (!$('[data-etapa="retomar"]').hidden) { erro.textContent = 'Não consegui gerar o pagamento agora. Tente de novo em instantes ou me chame no WhatsApp.'; erro.hidden = false; }
+      else retomar('Não consegui gerar o pagamento agora. Tente de novo:');
+    } finally {
+      if (botao) { botao.disabled = false; botao.textContent = texto || ''; }
+    }
+  }
+
+  app.querySelectorAll<HTMLButtonElement>('[data-pagar]').forEach((b) => (b.onclick = () => pagarDeNovo(b.dataset.pagar as 'pix' | 'cartao', b)));
+  ($('[data-outro-horario]') as HTMLElement).onclick = () => voltarParaHorarios();
+
   function contagem(seg: number) {
+    clearInterval(timerContagem);
     const el = $('[data-contagem]');
     const fim = Date.now() + seg * 1000;
-    const t = setInterval(() => {
+    timerContagem = window.setInterval(() => {
       const s = Math.max(0, Math.round((fim - Date.now()) / 1000));
       el.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       if (!s) {
-        clearInterval(t);
-        const pix = $('[data-etapa="pix"]');
-        if (!pix.hidden && !pix.querySelector('.l27-vencido')) {
-          const aviso = document.createElement('div');
-          aviso.className = 'l27-erro l27-vencido';
-          aviso.innerHTML = 'O tempo para pagar este Pix acabou e o horário foi liberado. Se você já pagou, aguarde: a confirmação chega no seu e-mail. Se não pagou, <button type="button" class="l27-voltar">escolha o horário de novo</button>.';
-          (aviso.querySelector('button') as HTMLElement).onclick = () => { aviso.remove(); carregar(); mostrar('horario'); };
-          pix.prepend(aviso);
+        clearInterval(timerContagem);
+        if (!$('[data-etapa="pix"]').hidden) {
+          retomar('<strong>O tempo deste Pix acabou.</strong> Se você já pagou, fique tranquila: a confirmação chega no seu e-mail. Se ainda não pagou, gere um novo Pix ou pague com cartão:');
+          ($('[data-etapa="retomar"] [data-pagar="pix"]') as HTMLElement).textContent = 'Gerar um novo Pix';
         }
       }
     }, 1000);
@@ -537,20 +610,30 @@ const duvidas = [
   gaMes.onchange = calcularArcano;
 
   // Volta do cartão (Mercado Pago devolve para ?pedido=...)
-  const pedido = new URLSearchParams(location.search).get('pedido');
+  const params = new URLSearchParams(location.search);
+  const pedido = params.get('pedido');
+  const salvo = pedidoSalvo();
+  const reservaViva = salvo.id && salvo.criado && Date.now() - salvo.criado < SEGURA_MS;
   if (pedido) {
-    const salvo = JSON.parse(localStorage.getItem('l27-pedido') || '{}');
-    if (new URLSearchParams(location.search).get('falhou')) {
-      const aviso = document.createElement('p');
-      aviso.className = 'l27-erro';
-      aviso.textContent = 'O pagamento não foi aprovado. Escolha o horário de novo e tente com outro cartão ou com Pix.';
-      $('[data-etapa="horario"]').prepend(aviso);
-      carregar();
+    if (salvo.id !== pedido) localStorage.setItem('l27-pedido', JSON.stringify({ ...salvo, id: pedido, criado: salvo.criado || Date.now() }));
+    if (params.get('falhou')) {
+      retomar('<strong>O pagamento no cartão não foi aprovado.</strong> Acontece: limite, dado digitado errado ou bloqueio do banco. O seu horário continua guardado por alguns minutos. Tente com outro cartão ou pague com Pix:');
+      ($('[data-etapa="retomar"] [data-pagar="cartao"]') as HTMLElement).textContent = 'Tentar com outro cartão';
     } else {
       etapas.forEach((e) => (e.hidden = e.dataset.etapa !== 'conferindo'));
       acompanhar(pedido, salvo.inicio || '', 60000);
     }
+    history.replaceState(null, '', location.pathname + '#agendar');
+  } else if (reservaViva) {
+    // voltou à página com uma reserva ainda guardada e não paga (fechou o Mercado Pago, saiu do Pix...)
+    carregar();
+    fetch(`${API}/api/status?id=${salvo.id}`).then((r) => r.json()).then((d) => {
+      if (d.status === 'confirmado') { localStorage.removeItem('l27-pedido'); escreverEscolhido(d.inicio || salvo.inicio); mostrar('ok'); }
+      else if (d.status === 'pendente') retomar('<strong>Você tem um horário reservado esperando pagamento.</strong> Ele fica guardado por pouco tempo. Quer terminar agora?');
+      else localStorage.removeItem('l27-pedido');
+    }).catch(() => {});
   } else {
+    if (salvo.id) localStorage.removeItem('l27-pedido');
     carregar();
   }
 </script>
