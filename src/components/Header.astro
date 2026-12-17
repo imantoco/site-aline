@@ -9,6 +9,7 @@ const links = [
     children: [
       { href: '/atendimentos/taro-terapeutico', label: 'Tarot Terapêutico' },
       { href: '/atendimentos/terapia', label: 'Terapia' },
+      { href: '/leitura-2027', label: 'Leitura 2027' },
     ],
   },
   { href: '/cursos', label: 'Cursos' },
@@ -113,9 +114,11 @@ const isActive = (href: string) => {
   .nav-group:hover .nav-submenu, .nav-group:focus-within .nav-submenu {
     opacity: 1; visibility: visible; transform: translateY(0);
   }
-  .nav-sublink { padding: var(--s2) var(--s3); border-radius: 8px; white-space: nowrap; }
+  /* fundo claro no submenu: texto escuro para dar leitura */
+  .nav-sublink, .nav-sublink.active { padding: var(--s2) var(--s3); border-radius: 8px; white-space: nowrap; color: var(--ink); font-weight: 500; }
   .nav-sublink::after { display: none; }
-  .nav-sublink:hover { background: var(--paper-2); color: var(--ink); }
+  .nav-sublink:hover { background: var(--paper-2); color: #A0522D; }
+  .nav-sublink.active { color: #A0522D; font-weight: 600; }
 
   /* botão da plataforma As Grandes Águas, nas cores dela (roxo-noite, ouro, creme) */
   .nav-ga {
@@ -172,7 +175,8 @@ const isActive = (href: string) => {
       border-left: 1px solid color-mix(in srgb, #fff5ef 25%, transparent);
     }
     .nav-submenu::before { display: none; }
-    .nav-sublink { font-size: 1rem; color: color-mix(in srgb, #fff5ef 75%, transparent); padding: 0; }
+    .nav-sublink, .nav-sublink.active { font-size: 1rem; color: color-mix(in srgb, #fff5ef 75%, transparent); padding: 0; }
+    .nav-sublink.active { color: #fff5ef; }
     .nav-sublink:hover { background: transparent; color: #fff5ef; }
     .nav-social { gap: var(--s4); }
     .nav-cta { margin-top: var(--s3); width: 100%; justify-content: center; box-sizing: border-box; }

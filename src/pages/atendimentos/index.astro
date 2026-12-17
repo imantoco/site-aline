@@ -7,7 +7,7 @@ const modalidades = [
   {
     href: '/atendimentos/taro-terapeutico',
     titulo: 'Tarot Terapêutico',
-    desc: 'Uma sessão para dar nome ao padrão que se repete, enxergar a dinâmica por trás dele e sair com clareza e um gesto concreto. O Tarô como espelho do presente.',
+    desc: 'Uma sessão para dar nome ao padrão que se repete, enxergar a dinâmica por trás dele e sair com clareza e um passo concreto. O Tarô como espelho do presente.',
     cta: 'Conhecer o Tarot Terapêutico',
   },
   {
@@ -15,6 +15,12 @@ const modalidades = [
     titulo: 'Terapia',
     desc: 'Um acompanhamento para reorganizar o que está por dentro e sair de ciclos que voltam sempre. Verdade direta, no seu ritmo, com foco em autonomia.',
     cta: 'Conhecer a Terapia',
+  },
+  {
+    href: '/leitura-2027',
+    titulo: 'Leitura 2027',
+    desc: 'Uma leitura ao vivo, de cerca de 1h30, olhando o seu ano inteiro casa por casa: amor, trabalho, dinheiro, família e você mesma. Vem com o PDF do seu Arcano do Ano Pessoal.',
+    cta: 'Conhecer a Leitura 2027',
   },
 ];
 ---
@@ -52,7 +58,8 @@ const modalidades = [
 <style>
   .lead { font-family: var(--font-serif); font-style: italic; font-size: 1.5rem; line-height: 1.42; color: var(--wine); margin: var(--s4) 0 0; }
 
-  .mod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+  .mod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5); }
+  @media (max-width: 1000px) { .mod-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 720px) { .mod-grid { grid-template-columns: 1fr; } }
   .mod-card { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s7) var(--s6); }
   .mod-card h2 { margin: 0; font-size: 1.6rem; }
