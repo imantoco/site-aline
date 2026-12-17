@@ -21,9 +21,9 @@ const casas = Array.from({ length: 12 });
 const duvidas = [
   { q: 'A leitura diz o que vai acontecer comigo em 2027?', a: 'O Tarô não decide o seu ano por você. Ele mostra as tendências, os temas e os pontos de atenção de cada área, e o que está nas suas mãos diante deles. Você sai sabendo onde colocar a sua energia e o que não vale mais insistir.' },
   { q: 'A leitura é online?', a: 'Sim. É ao vivo, por videochamada, de onde você estiver. Perto do dia eu te mando o link pelo WhatsApp.' },
-  { q: 'Por que vocês pedem a minha data de nascimento?', a: 'Com ela eu calculo o seu Arcano do Ano Pessoal de 2027, a carta que acompanha o seu ano. Ele vem explicado no PDF que você recebe depois da leitura.' },
+  { q: 'Por que vocês vão pedir a minha data de nascimento?', a: 'Depois da compra eu te peço a data por e-mail. Com ela eu calculo o seu Arcano do Ano Pessoal de 2027, a carta que acompanha o seu ano. Ele vem explicado no PDF que você recebe depois da leitura.' },
   { q: 'Até quando vale o valor de R$ 300?', a: 'Até 31 de dezembro de 2026. A partir de 1º de janeiro a leitura passa a R$ 350. O que vale é o dia em que você paga, não o dia da leitura: dá para garantir o valor agora e marcar a leitura para janeiro ou fevereiro.' },
-  { q: 'Posso dar a leitura de presente?', a: 'Pode. No agendamento, preencha o nome, a data de nascimento e o WhatsApp de quem vai receber a leitura, e o seu e-mail para a confirmação.' },
+  { q: 'Posso dar a leitura de presente?', a: 'Pode. No agendamento, coloque o nome de quem vai receber a leitura e o seu e-mail. Depois, quando eu te escrever, você me passa a data de nascimento e o WhatsApp da pessoa presenteada.' },
   { q: 'Como eu pago?', a: 'Por Pix ou cartão de crédito (em até 12 vezes), pelo Mercado Pago. Assim que o pagamento é aprovado, o seu horário fica confirmado e você recebe um e-mail.' },
   { q: 'E se eu precisar remarcar?', a: `Me avise com pelo menos 24 horas de antecedência <a href="${whatsapp}" rel="noopener">pelo WhatsApp</a> e a gente encontra outro horário.` },
 ];
@@ -82,8 +82,8 @@ const duvidas = [
       </div>
       <ol class="l27-passos">
         <li data-reveal><strong>Escolha o dia e o horário</strong> aqui embaixo. Só aparecem os horários que estão realmente livres na minha agenda.</li>
-        <li data-reveal><strong>Preencha seus dados</strong>, incluindo a data de nascimento, que eu uso para calcular o seu Arcano do Ano Pessoal.</li>
-        <li data-reveal><strong>Pague por Pix ou cartão.</strong> Com o pagamento aprovado, o horário fica confirmado na hora e você recebe um e-mail.</li>
+        <li data-reveal><strong>Coloque o seu nome e e-mail</strong> e clique em comprar.</li>
+        <li data-reveal><strong>Pague por Pix ou cartão</strong> na página do Mercado Pago. Com o pagamento aprovado, o horário fica confirmado na hora e você recebe um e-mail.</li>
         <li data-reveal><strong>No dia, a gente conversa ao vivo.</strong> Depois da leitura, você recebe o PDF com o seu Arcano de 2027.</li>
       </ol>
     </div>
@@ -110,17 +110,11 @@ const duvidas = [
         <!-- passo 2 -->
         <form class="l27-etapa" data-etapa="dados" hidden novalidate>
           <p class="l27-escolhido"></p>
-          <label>Nome completo<input name="nome" autocomplete="name" required /></label>
-          <label>Data de nascimento<input name="nascimento" type="date" required min="1920-01-01" max="2015-12-31" /></label>
-          <label>E-mail<input name="email" type="email" autocomplete="email" inputmode="email" required /></label>
-          <label>WhatsApp com DDD<input name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="(21) 99999-9999" required /></label>
-          <fieldset class="l27-metodos">
-            <legend>Forma de pagamento</legend>
-            <label class="l27-metodo"><input type="radio" name="metodo" value="pix" checked /> <span>Pix<small>confirma na hora</small></span></label>
-            <label class="l27-metodo"><input type="radio" name="metodo" value="cartao" /> <span>Cartão de crédito<small>em até 12x</small></span></label>
-          </fieldset>
+          <label>Seu nome<input name="nome" autocomplete="name" required /></label>
+          <label>Seu e-mail<input name="email" type="email" autocomplete="email" inputmode="email" required /></label>
+          <p class="l27-nota">A confirmação chega nesse e-mail. No próximo passo, na página do Mercado Pago, você escolhe Pix ou cartão em até 12x.</p>
           <p class="l27-erro" hidden></p>
-          <button type="submit" class="btn btn-gold l27-pagar">Ir para o pagamento</button>
+          <button type="submit" class="btn btn-gold l27-pagar">Comprar</button>
           <button type="button" class="l27-voltar">Trocar o horário</button>
         </form>
 
@@ -139,8 +133,7 @@ const duvidas = [
           <p class="l27-retomar-msg"></p>
           <p class="l27-escolhido"></p>
           <div class="l27-retomar-botoes">
-            <button type="button" class="btn btn-gold" data-pagar="pix">Pagar com Pix</button>
-            <button type="button" class="btn l27-btn-linha" data-pagar="cartao">Pagar com cartão</button>
+            <button type="button" class="btn btn-gold" data-pagar="checkout">Tentar pagar de novo</button>
           </div>
           <p class="l27-erro" hidden></p>
           <button type="button" class="l27-voltar" data-outro-horario>Escolher outro horário</button>
@@ -151,7 +144,7 @@ const duvidas = [
           <span class="l27-ok-ico" aria-hidden="true">✦</span>
           <h3>Sua Leitura 2027 está confirmada</h3>
           <p class="l27-escolhido"></p>
-          <p>Mandei a confirmação para o seu e-mail. Perto do dia eu te chamo no WhatsApp com o link da nossa chamada.</p>
+          <p>Mandei a confirmação para o seu e-mail. Por lá eu te peço a sua data de nascimento e o seu WhatsApp, para preparar o seu Arcano e te mandar o link da nossa chamada.</p>
         </div>
 
         <!-- conferindo (volta do cartão) -->
@@ -337,11 +330,8 @@ const duvidas = [
   form.l27-etapa { display: grid; gap: .9rem; }
   form.l27-etapa label { display: grid; gap: .3rem; font-size: .92rem; }
   form.l27-etapa input:not([type="radio"]) { font: inherit; padding: .75rem .9rem; border: 1px solid #e0c9a8; border-radius: 10px; background: #fffdf9; }
-  .l27-metodos { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-  .l27-metodos legend { font-size: .92rem; margin-bottom: .3rem; }
-  .l27-metodo { display: flex !important; align-items: center; gap: .6rem; border: 1px solid #e0c9a8; border-radius: 12px; padding: .75rem; cursor: pointer; }
-  .l27-metodo small { display: block; font-size: .75rem; opacity: .75; }
-  .l27-metodo:has(input:checked) { border-color: #8b1a1a; background: #fff6ea; }
+  .l27-nota { font-size: .9rem; line-height: 1.5; opacity: .8; margin: 0; }
+  .l27-pagar { justify-content: center; text-align: center; font-size: 1.05rem; }
   .l27-erro { color: #8b1a1a; background: #fdeaea; padding: .6rem .8rem; border-radius: 10px; }
   .l27-voltar { background: none; border: 0; text-decoration: underline; cursor: pointer; font: inherit; opacity: .8; }
   .l27-qr { display: block; width: min(260px, 80%); margin: 1rem auto; }
@@ -426,7 +416,7 @@ const duvidas = [
 
   const form = $('form.l27-etapa') as HTMLFormElement;
   $('.l27-voltar').onclick = () => mostrar('horario');
-  const nomesCampos: Record<string, string> = { nome: 'nome completo (nome e sobrenome)', nascimento: 'data de nascimento', email: 'e-mail', whatsapp: 'WhatsApp com DDD' };
+  const nomesCampos: Record<string, string> = { nome: 'nome', email: 'e-mail' };
 
   form.onsubmit = async (ev) => {
     ev.preventDefault();
@@ -435,9 +425,12 @@ const duvidas = [
     const f = new FormData(form);
     const corpo = Object.fromEntries(f.entries()) as Record<string, string>;
     const botao = $('.l27-pagar') as HTMLButtonElement;
-    botao.disabled = true; botao.textContent = 'Preparando o pagamento…';
+    if (!String(corpo.nome || '').trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(corpo.email || '').trim())) {
+      erro.textContent = 'Confira o seu nome e o seu e-mail.'; erro.hidden = false; return;
+    }
+    botao.disabled = true; botao.textContent = 'Abrindo o pagamento…';
     try {
-      const r = await fetch(`${API}/api/reservar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...corpo, inicio: escolhido }) });
+      const r = await fetch(`${API}/api/reservar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...corpo, metodo: 'checkout', inicio: escolhido }) });
       const d = await r.json();
       if (!d.ok) {
         if (d.erro === 'campos') erro.textContent = 'Confira: ' + d.campos.map((c: string) => nomesCampos[c] || c).join(', ') + '.';
@@ -447,12 +440,12 @@ const duvidas = [
         return;
       }
       localStorage.setItem('l27-pedido', JSON.stringify({ id: d.id, inicio: escolhido, nome: corpo.nome, email: corpo.email, criado: Date.now() }));
-      if (d.metodo === 'cartao') { location.href = d.link; return; }
+      if (d.link) { location.href = d.link; return; }
       mostrarPix(d, escolhido);
     } catch {
       erro.textContent = 'A conexão falhou. Tente de novo.'; erro.hidden = false;
     } finally {
-      botao.disabled = false; botao.textContent = 'Ir para o pagamento';
+      botao.disabled = false; botao.textContent = 'Comprar';
     }
   };
 
@@ -499,7 +492,7 @@ const duvidas = [
     }
   }
 
-  async function pagarDeNovo(metodo: 'pix' | 'cartao', botao?: HTMLButtonElement) {
+  async function pagarDeNovo(metodo: 'pix' | 'cartao' | 'checkout', botao?: HTMLButtonElement) {
     const salvo = pedidoSalvo();
     if (!salvo.id) return voltarParaHorarios();
     const erro = $('[data-etapa="retomar"] .l27-erro') as HTMLElement;
@@ -511,7 +504,7 @@ const duvidas = [
       if (d.status === 'confirmado') { localStorage.removeItem('l27-pedido'); escreverEscolhido(salvo.inicio); mostrar('ok'); return; }
       if (d.erro === 'vencido') return voltarParaHorarios('O tempo da sua reserva acabou e o horário foi liberado. Escolha de novo, por favor: se ele ainda estiver livre, é só pegar.');
       if (!d.ok) throw new Error();
-      if (d.metodo === 'cartao') { location.href = d.link; return; }
+      if (d.link) { location.href = d.link; return; }
       mostrarPix(d, salvo.inicio);
     } catch {
       if (!$('[data-etapa="retomar"]').hidden) { erro.textContent = 'Não consegui gerar o pagamento agora. Tente de novo em instantes ou me chame no WhatsApp.'; erro.hidden = false; }
@@ -521,7 +514,7 @@ const duvidas = [
     }
   }
 
-  app.querySelectorAll<HTMLButtonElement>('[data-pagar]').forEach((b) => (b.onclick = () => pagarDeNovo(b.dataset.pagar as 'pix' | 'cartao', b)));
+  app.querySelectorAll<HTMLButtonElement>('[data-pagar]').forEach((b) => (b.onclick = () => pagarDeNovo(b.dataset.pagar as 'pix' | 'cartao' | 'checkout', b)));
   ($('[data-outro-horario]') as HTMLElement).onclick = () => voltarParaHorarios();
 
   function contagem(seg: number) {
@@ -534,8 +527,7 @@ const duvidas = [
       if (!s) {
         clearInterval(timerContagem);
         if (!$('[data-etapa="pix"]').hidden) {
-          retomar('<strong>O tempo deste Pix acabou.</strong> Se você já pagou, fique tranquila: a confirmação chega no seu e-mail. Se ainda não pagou, gere um novo Pix ou pague com cartão:');
-          ($('[data-etapa="retomar"] [data-pagar="pix"]') as HTMLElement).textContent = 'Gerar um novo Pix';
+          retomar('<strong>O tempo deste Pix acabou.</strong> Se você já pagou, fique tranquila: a confirmação chega no seu e-mail. Se ainda não pagou, tente de novo:');
         }
       }
     }, 1000);
@@ -617,8 +609,7 @@ const duvidas = [
   if (pedido) {
     if (salvo.id !== pedido) localStorage.setItem('l27-pedido', JSON.stringify({ ...salvo, id: pedido, criado: salvo.criado || Date.now() }));
     if (params.get('falhou')) {
-      retomar('<strong>O pagamento no cartão não foi aprovado.</strong> Acontece: limite, dado digitado errado ou bloqueio do banco. O seu horário continua guardado por alguns minutos. Tente com outro cartão ou pague com Pix:');
-      ($('[data-etapa="retomar"] [data-pagar="cartao"]') as HTMLElement).textContent = 'Tentar com outro cartão';
+      retomar('<strong>O pagamento não foi aprovado.</strong> Acontece: limite, dado digitado errado ou bloqueio do banco. O seu horário continua guardado por alguns minutos. Tente de novo com outro cartão ou pague com Pix:');
     } else {
       etapas.forEach((e) => (e.hidden = e.dataset.etapa !== 'conferindo'));
       acompanhar(pedido, salvo.inicio || '', 60000);
