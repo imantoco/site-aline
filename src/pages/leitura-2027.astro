@@ -102,7 +102,17 @@ const duvidas = [
         <!-- passo 1 -->
         <div class="l27-etapa" data-etapa="horario">
           <p class="l27-carregando">Buscando os horários livres…</p>
-          <div class="l27-dias" role="tablist" aria-label="Dias disponíveis"></div>
+          <div class="l27-cal" hidden>
+            <div class="l27-cal-topo">
+              <button type="button" class="l27-cal-nav" data-mes="-1" aria-label="Mês anterior">‹</button>
+              <strong class="l27-cal-titulo" aria-live="polite"></strong>
+              <button type="button" class="l27-cal-nav" data-mes="1" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="l27-cal-semana" aria-hidden="true"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
+            <div class="l27-cal-grade" aria-label="Dias do mês"></div>
+            <p class="l27-cal-legenda"><span class="l27-cal-marca"></span> dias com horário livre</p>
+          </div>
+          <p class="l27-horas-titulo" hidden></p>
           <div class="l27-horas" aria-label="Horários disponíveis"></div>
           <p class="l27-vazio" hidden>No momento não há horários abertos. Novos horários entram em breve; se quiser, <a href={whatsapp} rel="noopener">me chame no WhatsApp</a>.</p>
         </div>
@@ -321,11 +331,22 @@ const duvidas = [
   .l27-agendar { background: linear-gradient(180deg, color-mix(in srgb, var(--c-sand) 22%, #fff), color-mix(in srgb, var(--c-salmon) 26%, #fff)); }
   .l27-sub { opacity: .8; }
   .l27-caixa { background: #fff; border-radius: 22px; padding: clamp(1.2rem, 4vw, 2.2rem); box-shadow: 0 24px 60px -30px rgba(139,26,26,.45); margin-top: 1.6rem; }
-  .l27-dias { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .6rem; scroll-snap-type: x mandatory; }
-  :global(.l27-dia) { flex: 0 0 auto; scroll-snap-align: start; border: 1px solid #e6cfb0; background: #fffaf2; border-radius: 14px; padding: .6rem .9rem; text-align: center; cursor: pointer; min-width: 74px; font: inherit; color: inherit; }
-  :global(.l27-dia small) { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
-  :global(.l27-dia strong) { display: block; font-family: 'Fraunces', serif; font-size: 1.4rem; }
-  :global(.l27-dia)[aria-selected="true"] { background: #8b1a1a; color: #fff6ea; border-color: #8b1a1a; }
+  .l27-cal { max-width: 480px; margin: 0 auto; }
+  .l27-cal-topo { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
+  .l27-cal-titulo { font-family: 'Fraunces', serif; font-size: clamp(1.1rem, 4.5vw, 1.35rem); color: #8b1a1a; white-space: nowrap; }
+  .l27-cal-titulo::first-letter { text-transform: uppercase; }
+  .l27-cal-nav { flex: 0 0 auto; width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 1px solid #e6cfb0; background: #fffaf2; color: #8b1a1a; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .l27-cal-nav:disabled { opacity: .3; cursor: default; }
+  .l27-cal-semana, .l27-cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
+  .l27-cal-semana span { text-align: center; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; opacity: .65; padding-bottom: .3rem; }
+  :global(.l27-cal-dia) { aspect-ratio: 1; width: 100%; min-width: 0; border-radius: 12px; border: 1px solid transparent; background: none; font: inherit; font-size: 1.05rem; color: inherit; opacity: .3; padding: 0; }
+  :global(.l27-cal-dia.tem) { opacity: 1; background: #fffaf2; border-color: #e0b48a; color: #8b1a1a; font-weight: 700; cursor: pointer; }
+  :global(.l27-cal-dia.tem:hover) { background: #f6e3cc; }
+  :global(.l27-cal-dia.tem)[aria-pressed="true"] { background: #8b1a1a; border-color: #8b1a1a; color: #fff6ea; }
+  .l27-cal-legenda { display: flex; align-items: center; gap: .45rem; font-size: .82rem; opacity: .7; margin: .8rem 0 0; }
+  .l27-cal-marca { width: .9rem; height: .9rem; border-radius: 4px; background: #fffaf2; border: 1px solid #e0b48a; }
+  .l27-horas-titulo { font-weight: 600; color: #8b1a1a; margin: 1.4rem 0 0; text-align: center; }
+  .l27-horas-titulo::first-letter { text-transform: uppercase; }
   .l27-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .6rem; margin-top: 1rem; }
   :global(.l27-hora) { border: 1px solid #a0522d; background: #fff; color: #8b1a1a; border-radius: 999px; padding: .65rem .4rem; font: inherit; font-weight: 600; cursor: pointer; }
   :global(.l27-hora):hover { background: #a0522d; color: #fff; }
@@ -384,29 +405,59 @@ const duvidas = [
       $('.l27-carregando').hidden = true;
       if (d.preco) document.querySelectorAll('[data-preco-atual]').forEach((el) => (el.textContent = d.preco === 300 ? 'R$ 300 até 31/12' : `R$ ${d.preco}`));
       if (!d.ok || !d.horarios?.length) { $('.l27-vazio').hidden = false; return; }
-      const porDia = new Map<string, string[]>();
+      porDia = new Map<string, string[]>();
       d.horarios.forEach((h: string) => { const k = chaveDia(h); porDia.set(k, [...(porDia.get(k) || []), h]); });
-      const dias = $('.l27-dias');
-      dias.innerHTML = '';
-      [...porDia.keys()].forEach((k, i) => {
-        const primeiro = porDia.get(k)![0];
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'l27-dia'; b.setAttribute('role', 'tab');
-        const sem = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, weekday: 'short' }).format(new Date(primeiro)).replace('.', '');
-        const mes = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, month: 'short' }).format(new Date(primeiro)).replace('.', '');
-        const num = new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit' }).format(new Date(primeiro));
-        b.innerHTML = `<small>${sem}</small><strong>${num}</strong><small>${mes}</small>`;
-        b.onclick = () => abrirDia(k, porDia.get(k)!, b);
-        dias.appendChild(b);
-        if (i === 0) abrirDia(k, porDia.get(k)!, b);
-      });
+      const chaves = [...porDia.keys()].sort();
+      primeiroMes = mesDe(chaves[0]); ultimoMes = mesDe(chaves[chaves.length - 1]); mesAtual = primeiroMes;
+      $('.l27-cal').hidden = false;
+      abrirDia(chaves[0]);
     } catch {
       $('.l27-carregando').textContent = 'Não consegui carregar os horários agora. Atualize a página em instantes.';
     }
   }
 
-  function abrirDia(_k: string, horas: string[], botao: HTMLElement) {
-    app.querySelectorAll('.l27-dia').forEach((b) => b.setAttribute('aria-selected', String(b === botao)));
+  // Calendário de mês: só os dias com horário livre são clicáveis
+  let porDia = new Map<string, string[]>();
+  let primeiroMes = 0, ultimoMes = 0, mesAtual = 0, diaSel = '';
+  const mesDe = (k: string) => Number(k.slice(0, 4)) * 12 + Number(k.slice(5, 7)) - 1; // ano*12 + mês(0-11)
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  function desenharMes() {
+    const ano = Math.floor(mesAtual / 12), mes = mesAtual % 12;
+    $('.l27-cal-titulo').textContent = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(ano, mes, 1)));
+    (app.querySelector('[data-mes="-1"]') as HTMLButtonElement).disabled = mesAtual <= primeiroMes;
+    (app.querySelector('[data-mes="1"]') as HTMLButtonElement).disabled = mesAtual >= ultimoMes;
+    const grade = $('.l27-cal-grade');
+    grade.innerHTML = '';
+    const vazios = new Date(Date.UTC(ano, mes, 1)).getUTCDay();
+    const total = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+    for (let i = 0; i < vazios; i++) grade.appendChild(document.createElement('span'));
+    for (let dia = 1; dia <= total; dia++) {
+      const k = `${ano}-${pad(mes + 1)}-${pad(dia)}`;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'l27-cal-dia'; b.textContent = String(dia);
+      if (porDia.has(k)) {
+        b.classList.add('tem');
+        b.setAttribute('aria-pressed', String(k === diaSel));
+        b.setAttribute('aria-label', fmtDia(porDia.get(k)![0]));
+        b.onclick = () => abrirDia(k);
+      } else b.disabled = true;
+      grade.appendChild(b);
+    }
+  }
+
+  app.querySelectorAll<HTMLButtonElement>('.l27-cal-nav').forEach((b) => (b.onclick = () => {
+    mesAtual += Number(b.dataset.mes);
+    desenharMes();
+  }));
+
+  function abrirDia(k: string) {
+    diaSel = k; mesAtual = mesDe(k);
+    desenharMes();
+    const horas = porDia.get(k)!;
+    const titulo = $('.l27-horas-titulo');
+    titulo.hidden = false;
+    titulo.textContent = `${fmtDia(horas[0])}: escolha o horário`;
     const caixa = $('.l27-horas');
     caixa.innerHTML = '';
     horas.forEach((h) => {
