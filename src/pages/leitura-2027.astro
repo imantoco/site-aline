@@ -36,9 +36,13 @@ const duvidas = [
   <section class="l27-hero">
     <div class="wrap l27-hero-grid">
       <div class="l27-hero-copy">
-        <span class="eyebrow l27-eyebrow" data-reveal>Leitura 2027 · ao vivo com Aline Antunes</span>
+        <span class="eyebrow l27-eyebrow" data-reveal>Leitura de Tarô 2027 · ao vivo</span>
         <h1 data-reveal style="--reveal-delay:80ms">Antes de o ano começar, enxergue o que ele vai pedir de você.</h1>
-        <p class="lead" data-reveal style="--reveal-delay:140ms">Uma leitura de Tarô completa para 2027, ao vivo, em cerca de 1h30. Passamos por todas as áreas da sua vida, e você começa o ano sabendo onde colocar a sua energia, o que soltar e o que vale estruturar. Depois, você recebe o PDF com o seu Arcano do Ano Pessoal.</p>
+        <p class="lead" data-reveal style="--reveal-delay:140ms">Uma leitura de Tarô completa para 2027, ao vivo, em cerca de 1h30. Passamos por todas as áreas da sua vida, e você começa o ano sabendo onde colocar a sua energia, o que soltar e o que vale estruturar.</p>
+        <a href="#presente" class="l27-selo" data-reveal style="--reveal-delay:170ms">
+          <span class="l27-selo-ico" aria-hidden="true">✦</span>
+          <span><strong>De presente:</strong> o PDF do seu Arcano Pessoal de 2027, a carta que acompanha o seu ano</span>
+        </a>
         <div class="l27-preco" data-reveal style="--reveal-delay:200ms">
           <div><strong>R$ 300</strong><span>pagando até 31/12</span></div>
           <div class="l27-preco-depois"><s>R$ 350</s><span>a partir de 1º de janeiro</span></div>
@@ -70,6 +74,38 @@ const duvidas = [
         <h2>Doze casas, uma clareira</h2>
         <p>A Leitura 2027 é feita numa mandala astrológica. Cada carta ocupa uma das doze casas do mapa, e cada casa fala de uma parte da sua vida: quem você está se tornando, o seu dinheiro, a sua casa e a sua família, os seus amores, o seu trabalho e o seu corpo, as suas parcerias, o que precisa morrer para algo novo nascer, a sua carreira, os seus projetos e aquilo que você ainda não olha de frente.</p>
         <p>Olhando a roda inteira, aparece o que nenhuma carta sozinha mostra: onde uma área está puxando a outra, e qual é o fio que atravessa o seu ano.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- O presente: PDF do Arcano Pessoal 2027 -->
+  <section class="section l27-presente" id="presente">
+    <div class="wrap l27-presente-grid">
+      <div class="l27-presente-arte" aria-hidden="true" data-reveal>
+        <div class="l27-brilho"></div>
+        <div class="l27-pdf l27-pdf-3"></div>
+        <div class="l27-pdf l27-pdf-2"></div>
+        <div class="l27-pdf l27-pdf-1">
+          <span class="l27-pdf-topo">Seu Arcano de 2027</span>
+          <img src="/img/grandes-aguas/cartas/17.webp" alt="" width="300" height="520" loading="lazy" />
+          <span class="l27-pdf-nome">só seu, feito para você</span>
+        </div>
+        <span class="l27-estrela" style="--x:8%;--y:14%;--d:0s">✦</span>
+        <span class="l27-estrela" style="--x:88%;--y:22%;--d:1.2s">✧</span>
+        <span class="l27-estrela" style="--x:14%;--y:82%;--d:2.1s">✧</span>
+        <span class="l27-estrela" style="--x:84%;--y:78%;--d:.6s">✦</span>
+      </div>
+      <div class="l27-presente-txt" data-reveal style="--reveal-delay:120ms">
+        <span class="eyebrow l27-presente-eyebrow">Um presente para você</span>
+        <h2>A carta que vai caminhar com você em 2027</h2>
+        <p class="l27-presente-lead">Cada pessoa tem um Arcano do Ano Pessoal, calculado pela sua data de nascimento. Ele é o tom do seu ano: o tema que vai voltar de jeitos diferentes, mês após mês. Depois da leitura, eu te entrego um PDF só seu, para você reler sempre que precisar de um norte.</p>
+        <ul class="l27-presente-lista">
+          <li><span aria-hidden="true">✦</span>Cerca de 12 páginas sobre o seu arcano, escritas para o seu ano</li>
+          <li><span aria-hidden="true">✦</span>Onde ele aparece no amor, no trabalho, no dinheiro, na família e na relação com você mesma</li>
+          <li><span aria-hidden="true">✦</span>A luz e a sombra da sua carta, para você se reconhecer nas duas</li>
+          <li><span aria-hidden="true">✦</span>O que fazer, na prática, quando o tema dela bater à porta</li>
+        </ul>
+        <p class="l27-presente-nota">Já vem incluído na Leitura 2027. <a href="#arcano-2027">Quer espiar qual é a sua carta?</a></p>
       </div>
     </div>
   </section>
@@ -273,6 +309,75 @@ const duvidas = [
     .l27-roda, .l27-carta, :global(.l27-mandala), :global(.l27-ouro), .l27-ano, .l27-astro::before { animation: none; }
   }
 
+  /* Selo de presente no hero */
+  .l27-selo {
+    display: inline-flex; align-items: center; gap: .8rem; margin-top: 1.2rem; max-width: 34rem;
+    padding: .75rem 1.1rem .75rem .8rem; border-radius: 16px; text-decoration: none; color: #fff6ea;
+    background: linear-gradient(120deg, rgba(245,222,179,.18), rgba(245,222,179,.06));
+    border: 1px solid rgba(245,222,179,.55); line-height: 1.4; font-size: .98rem;
+    transition: background .25s ease, transform .25s ease;
+  }
+  .l27-selo:hover { color: #fff6ea; background: rgba(245,222,179,.22); transform: translateY(-2px); }
+  .l27-selo strong { color: var(--c-wheat); }
+  .l27-selo-ico {
+    flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%;
+    background: radial-gradient(circle, #f5deb3, #d6a756); color: #8b1a1a; font-size: 1.1rem;
+    box-shadow: 0 0 18px rgba(245,222,179,.55); animation: l27-respira 4s ease-in-out infinite;
+  }
+
+  /* O presente: PDF do Arcano */
+  .l27-presente {
+    background:
+      radial-gradient(ellipse 60% 70% at 22% 50%, rgba(214,167,86,.28), transparent 70%),
+      radial-gradient(ellipse 50% 60% at 90% 10%, rgba(232,150,122,.22), transparent 70%),
+      #fdf4e6;
+    overflow: hidden;
+  }
+  .l27-presente-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .l27-presente-arte { position: relative; width: min(380px, 80vw); aspect-ratio: 4 / 5; margin-inline: auto; }
+  .l27-brilho {
+    position: absolute; inset: 6%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,222,179,.95), rgba(214,167,86,.35) 45%, transparent 70%);
+    filter: blur(14px); animation: l27-respira 6s ease-in-out infinite;
+  }
+  .l27-pdf {
+    position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 1 / 1.41; border-radius: 10px;
+    background: linear-gradient(170deg, #fffaf2, #f6e6cd); border: 1px solid rgba(160,82,45,.25);
+    box-shadow: 0 26px 50px -22px rgba(74,14,14,.55);
+  }
+  .l27-pdf-3 { transform: translate(-50%, -50%) translate(14%, 5%) rotate(9deg); opacity: .75; }
+  .l27-pdf-2 { transform: translate(-50%, -50%) translate(7%, 2%) rotate(4deg); opacity: .9; }
+  .l27-pdf-1 {
+    transform: translate(-50%, -50%) rotate(-4deg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem;
+    padding: 8% 10%; border: 1px solid rgba(214,167,86,.8);
+    box-shadow: 0 30px 60px -22px rgba(74,14,14,.6), inset 0 0 0 6px #fffaf2, inset 0 0 0 7px rgba(214,167,86,.6);
+    animation: l27-flutua 6s ease-in-out infinite;
+  }
+  .l27-pdf-1 img { width: 58%; height: auto; border-radius: 6px; box-shadow: 0 10px 22px -10px rgba(74,14,14,.6); }
+  .l27-pdf-topo { font-family: 'Fraunces', serif; font-size: clamp(.8rem, 2.6vw, 1rem); color: #8b1a1a; text-align: center; }
+  .l27-pdf-nome { font-family: 'Newsreader', serif; font-style: italic; font-size: clamp(.72rem, 2.2vw, .88rem); color: #a0522d; }
+  .l27-estrela {
+    position: absolute; left: var(--x); top: var(--y); color: #d6a756; font-size: 1.4rem;
+    animation: l27-cintila 3.2s ease-in-out var(--d) infinite;
+  }
+  .l27-presente-eyebrow { color: #a0522d; }
+  .l27-presente-txt h2 { color: #8b1a1a; }
+  .l27-presente-lead { font-size: 1.08rem; line-height: 1.65; }
+  .l27-presente-lista { list-style: none; padding: 0; margin: 1.4rem 0; display: grid; gap: .7rem; }
+  .l27-presente-lista li {
+    display: flex; gap: .8rem; align-items: flex-start; padding: .85rem 1rem; border-radius: 14px;
+    background: rgba(255,250,242,.85); box-shadow: 0 10px 26px -20px rgba(139,26,26,.5); line-height: 1.5;
+  }
+  .l27-presente-lista li span { color: #d6a756; font-size: 1.05rem; line-height: 1.4; }
+  .l27-presente-nota { font-family: 'Newsreader', serif; font-style: italic; font-size: 1.1rem; color: #8b1a1a; margin: 0; }
+  .l27-presente-nota a { color: #a0522d; }
+  @keyframes l27-flutua { 50% { transform: translate(-50%, -50%) translateY(-10px) rotate(-3deg); } }
+  @keyframes l27-cintila { 0%, 100% { opacity: .25; scale: .8; } 50% { opacity: 1; scale: 1.15; } }
+  @media (prefers-reduced-motion: reduce) {
+    .l27-selo-ico, .l27-brilho, .l27-pdf-1, .l27-estrela { animation: none; }
+  }
+
   .l27-tiragem { background: color-mix(in srgb, var(--c-sand) 22%, #fff); }
   .l27-personagem { display: flex; justify-content: center; align-items: center; background: none !important; box-shadow: none !important; }
   .l27-personagem :global(img) { width: min(210px, 50vw) !important; height: auto !important; aspect-ratio: auto !important; object-fit: contain !important; border-radius: 0 !important; box-shadow: none !important; }
@@ -379,6 +484,7 @@ const duvidas = [
     .l27-hero-grid { grid-template-columns: 1fr; }
     .l27-astro { order: -1; width: min(420px, 92vw); }
     .l27-itens { grid-template-columns: 1fr; }
+    .l27-presente-grid { grid-template-columns: 1fr; }
   }
 </style>
 
