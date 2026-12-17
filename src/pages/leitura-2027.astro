@@ -454,7 +454,17 @@ const duvidas = [
     const t = setInterval(() => {
       const s = Math.max(0, Math.round((fim - Date.now()) / 1000));
       el.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-      if (!s) clearInterval(t);
+      if (!s) {
+        clearInterval(t);
+        const pix = $('[data-etapa="pix"]');
+        if (!pix.hidden && !pix.querySelector('.l27-vencido')) {
+          const aviso = document.createElement('div');
+          aviso.className = 'l27-erro l27-vencido';
+          aviso.innerHTML = 'O tempo para pagar este Pix acabou e o horário foi liberado. Se você já pagou, aguarde: a confirmação chega no seu e-mail. Se não pagou, <button type="button" class="l27-voltar">escolha o horário de novo</button>.';
+          (aviso.querySelector('button') as HTMLElement).onclick = () => { aviso.remove(); carregar(); mostrar('horario'); };
+          pix.prepend(aviso);
+        }
+      }
     }, 1000);
   }
 
