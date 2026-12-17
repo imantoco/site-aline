@@ -1,6 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
-import { PILAR_META } from '../content/config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Depoimentos from '../components/Depoimentos.astro';
 import Marquee from '../components/Marquee.astro';
@@ -20,14 +18,6 @@ const gifSun = withBase('/img/gif-sun.webp');
 const whatsappConhecer = whatsappLink('Oi, Aline. Vim pelo site e gostaria de conhecer melhor a sua forma de trabalhar.');
 
 const depoDestaque = depoimentos.filter((d) => d.destaque).slice(0, 4);
-
-const posts = (await getCollection('blog'))
-  .filter((p) => !p.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const pilares = Object.entries(PILAR_META)
-  .filter(([nome]) => nome !== 'Arcanos')
-  .map(([nome, meta]) => ({ nome, desc: meta.desc, slug: meta.slug, img: img(meta.img), alt: meta.alt }));
 
 const virtudes = ['Lucidez', 'Honestidade', 'Liberdade', 'Autovalor', 'Sobriedade', 'Autenticidade', 'Criatividade', 'Compaixão', 'Integridade', 'Autonomia', 'Coragem', 'Presença'];
 
@@ -78,7 +68,6 @@ const jsonLd = [
         <p class="sub" data-reveal style="--reveal-delay:160ms">É comum passarmos anos tentando mudar aquilo que faz barulho, enquanto permanece invisível o que continua impedindo a vida de criar novas possibilidades.</p>
         <div class="actions" data-reveal style="--reveal-delay:240ms">
           <a href={withBase("/atendimentos/taro-terapeutico")} class="btn btn-gold">Agendar uma consulta</a>
-          <a href={withBase("/blog")} class="btn btn-ghost">Ler o blog</a>
         </div>
       </div>
       <figure class="hero-gif" data-reveal style="--reveal-delay:120ms" aria-hidden="true">
@@ -161,30 +150,6 @@ const jsonLd = [
         {virtudes.map((v) => <li>{v}</li>)}
       </ul>
       <p class="virtudes-fecho" data-reveal style="--reveal-delay:160ms">As respostas podem iluminar o caminho. Mas são as virtudes que nos permitem percorrê-lo.</p>
-    </div>
-  </section>
-
-  <!-- Pilares (blog por território) -->
-  <section class="wrap section pilares-sec" style="background:#A0522D;">
-    <div class="center" data-reveal>
-      <span class="eyebrow">O blog por território</span>
-      <h2>Seis territórios para ler e se olhar</h2>
-      <p class="muted pilares-sub">Os artigos do blog, organizados por território de trabalho. Escolha por onde começar a leitura.</p>
-    </div>
-    <div class="card-grid pilares" data-reveal>
-      {pilares.map((p) => (
-        <a class="card pilar-card" href={withBase(`/blog/pilar/${p.slug}`)}>
-          {p.img && (
-            <span class="pilar-thumb">
-              <Image src={p.img} alt={p.alt} widths={[320, 480]} sizes="(max-width: 600px) 90vw, 340px" format="webp" quality={62} loading="lazy" />
-            </span>
-          )}
-          <span class="badge">Pilar</span>
-          <h3>{p.nome}</h3>
-          <p class="hook">{p.desc}</p>
-          <span class="more">Ver o pilar <span aria-hidden="true">→</span></span>
-        </a>
-      ))}
     </div>
   </section>
 

@@ -12,7 +12,6 @@ const links = [
     ],
   },
   { href: '/cursos', label: 'Cursos' },
-  { href: '/blog', label: 'Blog' },
   { href: '/contato', label: 'Contato' },
 ];
 const path = Astro.url.pathname;
@@ -53,7 +52,7 @@ const isActive = (href: string) => {
             <a href={withBase(l.href)} class:list={['navlink', { active: isActive(l.href) }]}>{l.label}</a>
           )
         ))}
-        <a href={SITE.arcanoApp} class="navlink nav-arcano" target="_blank" rel="noopener">Descubra seu Arcano</a>
+        <a href={SITE.grandesAguas} class="navlink nav-ga" target="_blank" rel="noopener"><img src={withBase('/img/grandes-aguas/emblema.webp')} alt="" width="26" height="26" aria-hidden="true" /><span>Conheça As Grandes Águas</span></a>
       </div>
       <div class="nav-social">
         <a href={SITE.youtube} class="social" target="_blank" rel="noopener" aria-label="Canal no YouTube">
@@ -118,8 +117,16 @@ const isActive = (href: string) => {
   .nav-sublink::after { display: none; }
   .nav-sublink:hover { background: var(--paper-2); color: var(--ink); }
 
-  .nav-arcano { color: var(--gold); font-weight: 600; }
-  .nav-arcano::after { background: var(--gold-soft); }
+  /* botão da plataforma As Grandes Águas, nas cores dela (roxo-noite, ouro, creme) */
+  .nav-ga {
+    display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap;
+    background: #1b1230; color: #f3ead6 !important; font-weight: 600;
+    padding: .3rem .85rem .3rem .3rem; border-radius: 999px; border: 1px solid rgba(214,167,86,.6);
+  }
+  .nav-ga:hover { background: #241840; border-color: #d6a756; }
+  .nav-ga img { width: 26px; height: 26px; border-radius: 50%; flex: none; transition: transform .6s ease; }
+  .nav-ga:hover img { transform: rotate(-20deg) scale(1.08); }
+  .nav-ga::after { display: none; }
   .nav-cta { font-size: .92rem; padding: var(--s2) var(--s5); }
 
   .menu-toggle { display: none; }

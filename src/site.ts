@@ -14,6 +14,8 @@ export const SITE = {
   beholdFeedId: 'WNc0ff6b6RD171IixUjS',
   // App gratuito "Descubra seu Arcano Pessoal e do Ano" (ferramenta de captação / topo de funil).
   arcanoApp: 'https://descubraarcano.lovable.app/',
+  // Plataforma As Grandes Águas (produtos da Aline). Entrou no lugar do "Descubra seu Arcano" no menu em 2026-12-16.
+  grandesAguas: 'https://grandesaguas.com.br/?utm_source=alineantunes&utm_medium=site',
 };
 
 // Monta um link de WhatsApp com mensagem pré-preenchida.
