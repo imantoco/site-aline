@@ -112,6 +112,7 @@ const duvidas = [
             <div class="l27-cal-grade" aria-label="Dias do mês"></div>
             <p class="l27-cal-legenda"><span class="l27-cal-marca"></span> dias com horário livre</p>
           </div>
+          <p class="l27-horas-aviso" hidden>Se não encontrar um bom horário para você, agende e depois é só me chamar que a gente organiza!</p>
           <p class="l27-horas-titulo" hidden></p>
           <div class="l27-horas" aria-label="Horários disponíveis"></div>
           <p class="l27-vazio" hidden>No momento não há horários abertos. Novos horários entram em breve; se quiser, <a href={whatsapp} rel="noopener">me chame no WhatsApp</a>.</p>
@@ -345,6 +346,8 @@ const duvidas = [
   :global(.l27-cal-dia.tem)[aria-pressed="true"] { background: #8b1a1a; border-color: #8b1a1a; color: #fff6ea; }
   .l27-cal-legenda { display: flex; align-items: center; gap: .45rem; font-size: .82rem; opacity: .7; margin: .8rem 0 0; }
   .l27-cal-marca { width: .9rem; height: .9rem; border-radius: 4px; background: #fffaf2; border: 1px solid #e0b48a; }
+  .l27-horas-aviso { font-size: .88em; color: #8b1a1a; margin: 1.4rem 0 0; text-align: center; }
+  .l27-horas-aviso + .l27-horas-titulo { margin-top: .5rem; }
   .l27-horas-titulo { font-weight: 600; color: #8b1a1a; margin: 1.4rem 0 0; text-align: center; }
   .l27-horas-titulo::first-letter { text-transform: uppercase; }
   .l27-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .6rem; margin-top: 1rem; }
@@ -457,6 +460,7 @@ const duvidas = [
     const horas = porDia.get(k)!;
     const titulo = $('.l27-horas-titulo');
     titulo.hidden = false;
+    $('.l27-horas-aviso').hidden = false;
     titulo.textContent = `${fmtDia(horas[0])}: escolha o horário`;
     const caixa = $('.l27-horas');
     caixa.innerHTML = '';
