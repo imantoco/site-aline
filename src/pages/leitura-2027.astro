@@ -23,7 +23,7 @@ const duvidas = [
   { q: 'A leitura é online?', a: 'Sim. É ao vivo, por videochamada, de onde você estiver. Perto do dia eu te mando o link pelo WhatsApp.' },
   { q: 'Por que vocês vão pedir a minha data de nascimento?', a: 'Depois da compra eu te peço a data por e-mail. Com ela eu calculo o seu Arcano do Ano Pessoal de 2027, a carta que acompanha o seu ano. Ele vem explicado no PDF que você recebe depois da leitura.' },
   { q: 'Até quando vale o valor de R$ 300?', a: 'Até 31 de dezembro de 2026. A partir de 1º de janeiro a leitura passa a R$ 350. O que vale é o dia em que você paga, não o dia da leitura: dá para garantir o valor agora e marcar a leitura para janeiro ou fevereiro.' },
-  { q: 'Posso dar a leitura de presente?', a: 'Pode. No agendamento, coloque o nome de quem vai receber a leitura e o seu e-mail. Depois, quando eu te escrever, você me passa a data de nascimento e o WhatsApp da pessoa presenteada.' },
+  { q: 'Posso dar a leitura de presente?', a: 'Pode. No agendamento, coloque o nome e o WhatsApp de quem vai receber a leitura, e o seu e-mail. Depois, quando eu te escrever, você me passa a data de nascimento da pessoa presenteada.' },
   { q: 'Como eu pago?', a: 'Por Pix ou cartão de crédito (em até 12 vezes), pelo Mercado Pago. Assim que o pagamento é aprovado, o seu horário fica confirmado e você recebe um e-mail.' },
   { q: 'E se eu precisar remarcar?', a: `Me avise com pelo menos 24 horas de antecedência <a href="${whatsapp}" rel="noopener">pelo WhatsApp</a> e a gente encontra outro horário.` },
 ];
@@ -82,7 +82,7 @@ const duvidas = [
       </div>
       <ol class="l27-passos">
         <li data-reveal><strong>Escolha o dia e o horário</strong> aqui embaixo. Só aparecem os horários que estão realmente livres na minha agenda.</li>
-        <li data-reveal><strong>Coloque o seu nome e e-mail</strong> e clique em comprar.</li>
+        <li data-reveal><strong>Coloque o seu nome, e-mail e WhatsApp</strong> e clique em comprar.</li>
         <li data-reveal><strong>Pague por Pix ou cartão</strong> na página do Mercado Pago. Com o pagamento aprovado, o horário fica confirmado na hora e você recebe um e-mail.</li>
         <li data-reveal><strong>No dia, a gente conversa ao vivo.</strong> Depois da leitura, você recebe o PDF com o seu Arcano de 2027.</li>
       </ol>
@@ -112,6 +112,7 @@ const duvidas = [
           <p class="l27-escolhido"></p>
           <label>Seu nome<input name="nome" autocomplete="name" required /></label>
           <label>Seu e-mail<input name="email" type="email" autocomplete="email" inputmode="email" required /></label>
+          <label>Seu WhatsApp com DDD<input name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="(21) 99999-9999" required /></label>
           <p class="l27-nota">A confirmação chega nesse e-mail. No próximo passo, na página do Mercado Pago, você escolhe Pix ou cartão em até 12x.</p>
           <p class="l27-erro" hidden></p>
           <button type="submit" class="btn btn-gold l27-pagar">Comprar</button>
@@ -144,7 +145,7 @@ const duvidas = [
           <span class="l27-ok-ico" aria-hidden="true">✦</span>
           <h3>Sua Leitura 2027 está confirmada</h3>
           <p class="l27-escolhido"></p>
-          <p>Mandei a confirmação para o seu e-mail. Por lá eu te peço a sua data de nascimento e o seu WhatsApp, para preparar o seu Arcano e te mandar o link da nossa chamada.</p>
+          <p>Mandei a confirmação para o seu e-mail. Por lá eu te peço a sua data de nascimento, para preparar o seu Arcano. Perto do dia eu te chamo no WhatsApp com o link da nossa chamada.</p>
         </div>
 
         <!-- conferindo (volta do cartão) -->
@@ -416,7 +417,7 @@ const duvidas = [
 
   const form = $('form.l27-etapa') as HTMLFormElement;
   $('.l27-voltar').onclick = () => mostrar('horario');
-  const nomesCampos: Record<string, string> = { nome: 'nome', email: 'e-mail' };
+  const nomesCampos: Record<string, string> = { nome: 'nome', email: 'e-mail', whatsapp: 'WhatsApp com DDD' };
 
   form.onsubmit = async (ev) => {
     ev.preventDefault();
@@ -425,9 +426,12 @@ const duvidas = [
     const f = new FormData(form);
     const corpo = Object.fromEntries(f.entries()) as Record<string, string>;
     const botao = $('.l27-pagar') as HTMLButtonElement;
-    if (!String(corpo.nome || '').trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(corpo.email || '').trim())) {
-      erro.textContent = 'Confira o seu nome e o seu e-mail.'; erro.hidden = false; return;
-    }
+    const faltam: string[] = [];
+    if (!String(corpo.nome || '').trim()) faltam.push('nome');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(corpo.email || '').trim())) faltam.push('e-mail');
+    const zap = String(corpo.whatsapp || '').replace(/\D/g, '');
+    if (zap.length < 10 || zap.length > 13) faltam.push('WhatsApp com DDD');
+    if (faltam.length) { erro.textContent = 'Confira: ' + faltam.join(', ') + '.'; erro.hidden = false; return; }
     botao.disabled = true; botao.textContent = 'Abrindo o pagamento…';
     try {
       const r = await fetch(`${API}/api/reservar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...corpo, metodo: 'checkout', inicio: escolhido }) });
