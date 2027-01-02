@@ -22,7 +22,7 @@ const duvidas = [
   { q: 'A leitura diz o que vai acontecer comigo em 2027?', a: 'O Tarô não decide o seu ano por você. Ele mostra as tendências, os temas e os pontos de atenção de cada área, e o que está nas suas mãos diante deles. Você sai sabendo onde colocar a sua energia e o que não vale mais insistir.' },
   { q: 'A leitura é online?', a: 'Sim. É ao vivo, por videochamada, de onde você estiver. Perto do dia eu te mando o link pelo WhatsApp.' },
   { q: 'Por que vocês vão pedir a minha data de nascimento?', a: 'Depois da compra eu te peço a data por e-mail. Com ela eu calculo o seu Arcano do Ano Pessoal de 2027, a carta que acompanha o seu ano. Ele vem explicado no PDF que você recebe depois da leitura.' },
-  { q: 'Até quando vale o valor de R$ 300?', a: 'Até 31 de dezembro de 2026. A partir de 1º de janeiro a leitura passa a R$ 350. O que vale é o dia em que você paga, não o dia da leitura: dá para garantir o valor agora e marcar a leitura para janeiro ou fevereiro.' },
+  { q: 'Qual é o valor da leitura?', a: 'R$ 350, por Pix ou cartão em até 12 vezes. O PDF do seu Arcano Pessoal de 2027 vai junto, de presente.' },
   { q: 'Posso dar a leitura de presente?', a: 'Pode. No agendamento, coloque o nome e o WhatsApp de quem vai receber a leitura, e o seu e-mail. Depois, quando eu te escrever, você me passa a data de nascimento da pessoa presenteada.' },
   { q: 'Como eu pago?', a: 'Por Pix ou cartão de crédito (em até 12 vezes), pelo Mercado Pago. Assim que o pagamento é aprovado, o seu horário fica confirmado e você recebe um e-mail.' },
   { q: 'E se eu precisar remarcar?', a: `Me avise com pelo menos 24 horas de antecedência <a href="${whatsapp}" rel="noopener">pelo WhatsApp</a> e a gente encontra outro horário.` },
@@ -30,7 +30,7 @@ const duvidas = [
 ---
 <BaseLayout
   title="Leitura 2027 · ao vivo com Aline Antunes"
-  description="Leitura de Tarô completa para 2027, ao vivo, cerca de 1h30, passando por todas as áreas da sua vida. Inclui o PDF com o seu Arcano do Ano Pessoal. R$ 300 até 31/12."
+  description="Leitura de Tarô completa para 2027, ao vivo, cerca de 1h30, passando por todas as áreas da sua vida. Inclui o PDF com o seu Arcano do Ano Pessoal de presente. R$ 350."
 >
   <!-- Hero -->
   <section class="l27-hero">
@@ -44,8 +44,7 @@ const duvidas = [
           <span><strong>De presente:</strong> o PDF do seu Arcano Pessoal de 2027, a carta que acompanha o seu ano</span>
         </a>
         <div class="l27-preco" data-reveal style="--reveal-delay:200ms">
-          <div><strong>R$ 300</strong><span>pagando até 31/12</span></div>
-          <div class="l27-preco-depois"><s>R$ 350</s><span>a partir de 1º de janeiro</span></div>
+          <div><strong>R$ 350</strong><span>por Pix ou cartão em até 12x</span></div>
         </div>
         <div class="l27-cta" data-reveal style="--reveal-delay:240ms">
           <a href="#agendar" class="btn btn-gold">Escolher meu horário</a>
@@ -131,7 +130,7 @@ const duvidas = [
       <div class="center" data-reveal>
         <span class="eyebrow">Agende a sua leitura</span>
         <h2>Escolha o seu horário</h2>
-        <p class="l27-sub">Horário de Brasília · <span data-preco-atual>R$ 300 até 31/12</span></p>
+        <p class="l27-sub">Horário de Brasília · <span data-preco-atual>R$ 350</span></p>
       </div>
 
       <div class="l27-caixa" id="l27-app" data-api={API} data-whatsapp={whatsapp}>
@@ -261,7 +260,6 @@ const duvidas = [
   .l27-preco div { display: flex; flex-direction: column; }
   .l27-preco strong { font-family: 'Fraunces', serif; font-size: clamp(2.4rem, 5vw, 3.2rem); line-height: 1; color: var(--c-wheat); }
   .l27-preco span { font-size: .9rem; opacity: .85; }
-  .l27-preco-depois s { font-family: 'Fraunces', serif; font-size: 1.4rem; opacity: .7; }
   .l27-cta { display: flex; gap: .8rem; flex-wrap: wrap; }
   .l27-btn-claro { background: transparent; color: #fff6ea; border: 1px solid color-mix(in srgb, #fff6ea 50%, transparent); }
   .l27-btn-claro:hover { background: rgba(255,255,255,.08); color: #fff6ea; }
@@ -512,7 +510,7 @@ const duvidas = [
       const r = await fetch(`${API}/api/horarios`);
       const d = await r.json();
       $('.l27-carregando').hidden = true;
-      if (d.preco) document.querySelectorAll('[data-preco-atual]').forEach((el) => (el.textContent = d.preco === 300 ? 'R$ 300 até 31/12' : `R$ ${d.preco}`));
+      if (d.preco) document.querySelectorAll('[data-preco-atual]').forEach((el) => (el.textContent = `R$ ${d.preco}`));
       if (!d.ok || !d.horarios?.length) { $('.l27-vazio').hidden = false; return; }
       porDia = new Map<string, string[]>();
       d.horarios.forEach((h: string) => { const k = chaveDia(h); porDia.set(k, [...(porDia.get(k) || []), h]); });
